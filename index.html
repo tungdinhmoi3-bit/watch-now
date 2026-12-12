@@ -1,0 +1,1399 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <meta name="theme-color" content="#020617" />
+    <meta
+      name="description"
+      content="WatchParty — xem video YouTube đồng bộ cùng bạn bè, trò chuyện và chia sẻ cảm xúc trong phòng riêng."
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="WatchParty — xem YouTube cùng bạn bè" />
+    <meta
+      property="og:description"
+      content="Tạo phòng xem YouTube cùng bạn bè, chat realtime và thả cảm xúc."
+    />
+    <title>WatchParty — xem YouTube cùng bạn bè</title>
+    <style>
+:root {
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color: #e2e8f0;
+  background: #020617;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+  background:
+    radial-gradient(circle at 12% 0%, rgba(124, 58, 237, 0.14), transparent 28rem),
+    radial-gradient(circle at 88% 100%, rgba(14, 165, 233, 0.08), transparent 24rem),
+    #020617;
+}
+
+button, input { font: inherit; }
+button { cursor: pointer; }
+input { outline: none; }
+
+.name-screen {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+}
+
+.name-card {
+  width: min(400px, 100%);
+  padding: 24px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 24px;
+  background: rgba(15, 23, 42, 0.85);
+  box-shadow: 0 24px 80px rgba(2, 6, 23, 0.5);
+}
+
+.name-card label {
+  display: block;
+  margin: 22px 0 8px;
+  color: #cbd5e1;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.name-card input {
+  width: 100%;
+  height: 46px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 12px;
+  background: rgba(2, 6, 23, 0.7);
+  color: white;
+  padding: 0 16px;
+}
+
+.name-card input:focus { border-color: rgba(139, 92, 246, 0.8); }
+
+.brand { display: flex; align-items: center; gap: 12px; }
+.brand-icon {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  background: #7c3aed;
+  color: white;
+  font-size: 16px;
+}
+.brand h1 { margin: 0; color: white; font-size: 18px; }
+.brand p { margin: 2px 0 0; color: #64748b; font-size: 12px; }
+.brand.compact .brand-icon { width: 36px; height: 36px; border-radius: 10px; }
+.brand-line { display: flex; align-items: center; gap: 8px; }
+.brand-line h1 { font-size: 14px; }
+
+.primary-button {
+  min-height: 46px;
+  border: 0;
+  border-radius: 12px;
+  background: #7c3aed;
+  color: white;
+  padding: 0 20px;
+  font-weight: 800;
+  transition: 180ms ease;
+}
+.primary-button:hover { background: #8b5cf6; }
+.name-card .primary-button { width: 100%; margin-top: 12px; }
+.name-card #lobby-step > .primary-button { margin-top: 22px; }
+.join-room-row { display: flex; gap: 8px; }
+.join-room-row input {
+  min-width: 0;
+  flex: 1;
+  height: 42px;
+  border: 1px solid rgba(255,255,255,.1);
+  border-radius: 10px;
+  background: rgba(2,6,23,.7);
+  color: white;
+  padding: 0 12px;
+  text-transform: uppercase;
+}
+.join-room-row .outline-button { min-height: 42px; }
+.lobby-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: 22px 0 8px;
+  color: #e2e8f0;
+  font-size: 13px;
+}
+.text-button {
+  border: 0;
+  background: transparent;
+  color: #c4b5fd;
+  font-size: 12px;
+}
+.room-list { display: grid; gap: 8px; max-height: 240px; overflow-y: auto; }
+.room-list-empty { color: #64748b; font-size: 13px; text-align: center; padding: 14px 4px; }
+.lobby-error {
+  margin-top: 16px;
+  border: 1px solid rgba(248,113,113,.24);
+  border-radius: 10px;
+  background: rgba(127,29,29,.28);
+  color: #fecaca;
+  padding: 10px 12px;
+  font-size: 12px;
+  line-height: 1.5;
+}
+.room-card {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  border: 1px solid rgba(255,255,255,.08);
+  border-radius: 12px;
+  background: rgba(2,6,23,.45);
+  padding: 10px;
+}
+.room-card div { display: grid; gap: 3px; }
+.room-card b { color: #f8fafc; font-size: 13px; }
+.room-card span { color: #94a3b8; font-size: 11px; }
+.room-card button {
+  border: 0;
+  border-radius: 8px;
+  background: rgba(124,58,237,.85);
+  color: white;
+  padding: 7px 9px;
+  font-size: 11px;
+  font-weight: 700;
+}
+.room-card button:disabled { background: #334155; color: #94a3b8; cursor: not-allowed; }
+
+.topbar {
+  position: sticky;
+  z-index: 40;
+  top: 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(2, 6, 23, 0.82);
+  backdrop-filter: blur(16px);
+}
+.topbar-inner {
+  max-width: 1500px;
+  min-height: 64px;
+  margin: auto;
+  padding: 10px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.connection-dot { width: 8px; height: 8px; border-radius: 50%; background: #475569; }
+.connection-dot.connected { background: #34d399; }
+.connection-dot.connecting { background: #fbbf24; }
+.header-actions { display: flex; align-items: center; gap: 8px; }
+.room-id-button {
+  min-height: 36px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  border: 1px solid rgba(167,139,250,.25);
+  border-radius: 10px;
+  background: rgba(124,58,237,.1);
+  color: #ddd6fe;
+  padding: 0 10px;
+}
+.room-id-caption { color: #a78bfa; font-size: 9px; font-weight: 800; }
+.room-id-button b { color: white; font-size: 12px; letter-spacing: .06em; }
+.room-id-button span:last-child { color: #c4b5fd; }
+.room-id-button:hover { border-color: rgba(167,139,250,.65); background: rgba(124,58,237,.2); }
+}
+.online-pill, .outline-button {
+  min-height: 36px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 10px;
+  background: transparent;
+  color: #cbd5e1;
+  padding: 0 12px;
+  font-size: 12px;
+}
+.icon-button {
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 10px;
+  background: #7c3aed;
+  color: white;
+  font-size: 20px;
+}
+
+.config-warning {
+  max-width: 1500px;
+  margin: 12px auto 0;
+  border: 1px solid rgba(251, 191, 36, 0.2);
+  border-radius: 12px;
+  background: rgba(251, 191, 36, 0.1);
+  color: #fef3c7;
+  padding: 12px 16px;
+  font-size: 14px;
+}
+
+.content { max-width: 1500px; margin: auto; padding: 20px 16px; }
+.player-error {
+  margin-bottom: 12px;
+  border: 1px solid rgba(248, 113, 113, 0.24);
+  border-radius: 12px;
+  background: rgba(127, 29, 29, 0.28);
+  color: #fecaca;
+  padding: 10px 12px;
+  font-size: 13px;
+}
+.player-error a {
+  color: #ddd6fe;
+  font-weight: 800;
+  margin-left: 4px;
+}
+.video-form {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 16px;
+  padding: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 16px;
+  background: rgba(15, 23, 42, 0.6);
+}
+.video-input-wrap { position: relative; flex: 1; }
+.video-input-wrap span { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); opacity: 0.5; }
+.video-input-wrap input {
+  width: 100%;
+  height: 46px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 12px;
+  background: rgba(2, 6, 23, 0.7);
+  color: white;
+  padding: 0 12px 0 38px;
+}
+.video-input-wrap input:focus { border-color: rgba(139, 92, 246, 0.6); }
+
+.party-grid { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 16px; }
+.watch-area { min-width: 0; }
+.player-shell {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 16px;
+  background: black;
+  box-shadow: 0 24px 60px rgba(76, 29, 149, 0.16);
+}
+.player {
+  aspect-ratio: 16 / 9;
+  width: 100%;
+}
+.empty-player {
+  height: 100%;
+  display: grid;
+  place-content: center;
+  text-align: center;
+  background: radial-gradient(circle at 50% 20%, rgba(124, 58, 237, 0.18), transparent 55%);
+}
+.empty-player strong { color: white; margin-top: 12px; }
+.empty-player span { color: #64748b; font-size: 14px; margin-top: 5px; }
+.empty-orbit {
+  width: 64px;
+  height: 64px;
+  margin: auto;
+  border: 1px solid rgba(167, 139, 250, 0.3);
+  border-radius: 50%;
+  background: rgba(124, 58, 237, 0.1);
+}
+.force-sync {
+  position: absolute;
+  right: 12px;
+  top: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 8px;
+  background: rgba(2, 6, 23, 0.82);
+  color: white;
+  padding: 8px 12px;
+  font-size: 12px;
+  font-weight: 700;
+  backdrop-filter: blur(8px);
+}
+
+.watch-footer { display: flex; align-items: center; justify-content: space-between; margin-top: 12px; padding: 0 4px; }
+.self-member { display: flex; align-items: center; gap: 8px; font-size: 14px; }
+.avatar {
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: white;
+  font-size: 10px;
+  font-weight: 800;
+}
+.member-avatars { display: flex; }
+.member-avatars .avatar { margin-left: -6px; border: 2px solid #020617; }
+.host-members {
+  margin-top: 16px;
+  border: 1px solid rgba(255,255,255,.08);
+  border-radius: 12px;
+  background: rgba(15,23,42,.5);
+  padding: 12px;
+}
+.host-members-title { margin-bottom: 8px; color: #e2e8f0; font-size: 12px; font-weight: 800; }
+.host-members-title span { color: #a78bfa; font-weight: 500; }
+.host-member-row { display: flex; justify-content: space-between; align-items: center; padding: 6px 0; color: #cbd5e1; font-size: 13px; }
+.host-member-row button {
+  border: 1px solid rgba(248,113,113,.25);
+  border-radius: 7px;
+  background: rgba(127,29,29,.28);
+  color: #fecaca;
+  padding: 5px 8px;
+  font-size: 11px;
+}
+
+.chat-panel {
+  height: calc(100vh - 210px);
+  min-height: 520px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 16px;
+  background: rgba(15, 23, 42, 0.7);
+  backdrop-filter: blur(12px);
+}
+.chat-title {
+  padding: 13px 16px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  color: white;
+  font-size: 14px;
+  font-weight: 800;
+}
+.messages { flex: 1; overflow-y: auto; padding: 16px; }
+.chat-empty { color: #64748b; text-align: center; font-size: 14px; }
+.chat-message { margin-bottom: 12px; font-size: 14px; }
+.chat-message b { margin-right: 8px; }
+.chat-message span { color: #cbd5e1; }
+.chat-compose { border-top: 1px solid rgba(255, 255, 255, 0.1); padding: 12px; }
+.reaction-buttons { display: grid; grid-template-columns: repeat(6, 1fr); gap: 3px; margin-bottom: 12px; }
+.reaction-buttons button {
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  font-size: 18px;
+  padding: 7px 0;
+  transition: 150ms ease;
+}
+.reaction-buttons button:hover { background: rgba(255, 255, 255, 0.1); transform: translateY(-2px); }
+.chat-input-row { display: flex; gap: 8px; }
+.chat-input-row input {
+  min-width: 0;
+  flex: 1;
+  height: 40px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 10px;
+  background: rgba(2, 6, 23, 0.7);
+  color: white;
+  padding: 0 12px;
+}
+.chat-input-row input:focus { border-color: rgba(139, 92, 246, 0.6); }
+.send-button {
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 10px;
+  background: #7c3aed;
+  color: white;
+}
+
+.reaction-layer { position: fixed; z-index: 50; inset: 0; pointer-events: none; overflow: hidden; }
+.floating-reaction {
+  position: absolute;
+  bottom: 40px;
+  text-align: center;
+  animation: reaction-float 2s ease-out forwards;
+}
+.floating-reaction .emoji { font-size: 40px; }
+.floating-reaction .sender {
+  display: inline-block;
+  margin-top: 4px;
+  border-radius: 999px;
+  background: rgba(2, 6, 23, 0.85);
+  color: white;
+  padding: 4px 8px;
+  font-size: 12px;
+  backdrop-filter: blur(8px);
+}
+@keyframes reaction-float {
+  0% { transform: translateY(0) scale(0.7) rotate(-4deg); opacity: 0; }
+  12% { opacity: 1; }
+  100% { transform: translateY(-72vh) scale(1.15) rotate(6deg); opacity: 0; }
+}
+
+::-webkit-scrollbar { width: 8px; }
+::-webkit-scrollbar-thumb { border-radius: 999px; background: rgba(148, 163, 184, 0.22); }
+
+@media (max-width: 900px) {
+  .party-grid { grid-template-columns: 1fr; }
+  .chat-panel { height: 420px; min-height: 420px; }
+  .online-pill { display: none; }
+  .copy-label { display: none; }
+  .share-label { display: none; }
+  .outline-button { width: 36px; padding: 0; justify-content: center; }
+}
+
+@media (max-width: 600px) {
+  .content { padding: 12px; }
+  .video-form { flex-direction: column; }
+  .video-form .primary-button { width: 100%; }
+  .member-avatars { display: none; }
+  .force-sync { right: 8px; top: 8px; }
+  .room-id-button { gap: 4px; min-height: 34px; padding: 0 7px; }
+  .room-id-caption { display: none; }
+}
+
+</style>
+  </head>
+  <body>
+    <div id="reaction-layer" class="reaction-layer" aria-hidden="true"></div>
+
+    <div id="name-screen" class="name-screen">
+      <form id="name-form" class="name-card">
+        <div class="brand">
+          <div class="brand-icon" aria-hidden="true">▶</div>
+          <div>
+            <h1>WatchParty</h1>
+            <p id="name-room">Phòng</p>
+          </div>
+        </div>
+        <div id="identity-step">
+          <label for="name-input">Tên hiển thị</label>
+          <input id="name-input" maxlength="24" placeholder="Nhập tên của bạn" autocomplete="nickname" />
+          <button type="submit" class="primary-button">Tiếp tục</button>
+        </div>
+        <div id="lobby-step" hidden>
+          <div id="lobby-error" class="lobby-error" hidden></div>
+          <button id="create-room-button" type="button" class="primary-button">＋ Tạo phòng mới</button>
+          <label for="join-room-input">Hoặc nhập mã phòng</label>
+          <div class="join-room-row">
+            <input id="join-room-input" maxlength="32" placeholder="Mã phòng" />
+            <button id="join-room-button" type="button" class="outline-button">Vào</button>
+          </div>
+          <div class="lobby-heading">
+            <b>Phòng đang mở</b>
+            <button id="refresh-rooms-button" type="button" class="text-button">Làm mới</button>
+          </div>
+          <div id="room-list" class="room-list">
+            <p class="room-list-empty">Đang tải danh sách phòng...</p>
+          </div>
+        </div>
+      </form>
+    </div>
+
+    <div id="app" class="app" hidden>
+      <header class="topbar">
+        <div class="topbar-inner">
+          <div class="brand compact">
+            <div class="brand-icon" aria-hidden="true">▶</div>
+            <div>
+              <div class="brand-line">
+                <h1>WatchParty</h1>
+                <span id="connection-dot" class="connection-dot"></span>
+              </div>
+              <p id="connection-state">Ngoại tuyến</p>
+            </div>
+          </div>
+
+          <div class="header-actions">
+            <div class="online-pill"><span>👥</span><b id="member-count">0</b> online</div>
+            <button id="copy-button" type="button" class="outline-button" title="Copy link mời">
+              <span>⧉</span><span class="copy-label">Copy link</span>
+            </button>
+            <button id="share-button" type="button" class="outline-button" title="Chia sẻ phòng">
+              <span>↗</span><span class="share-label">Chia sẻ</span>
+            </button>
+            <button id="room-id-button" type="button" class="room-id-button" title="Copy ID phòng">
+              <span class="room-id-caption">ID PHÒNG</span>
+              <b id="room-id-value"></b>
+              <span id="room-id-copy-icon" aria-hidden="true">⧉</span>
+            </button>
+            <button id="new-room-button" type="button" class="icon-button" title="Tạo phòng mới">＋</button>
+          </div>
+        </div>
+      </header>
+
+      <div id="config-warning" class="config-warning" hidden>
+        Chưa cấu hình Supabase. Sao chép <b>config.example.js</b> thành <b>config.js</b> và nhập URL cùng anon key.
+      </div>
+
+      <main class="content">
+        <div id="player-error" class="player-error" hidden></div>
+        <form id="video-form" class="video-form">
+          <div class="video-input-wrap">
+            <span aria-hidden="true">🔗</span>
+            <input id="video-input" placeholder="Dán link YouTube..." />
+          </div>
+          <button type="submit" class="primary-button">Phát cho cả phòng</button>
+        </form>
+
+        <div class="party-grid">
+          <section class="watch-area">
+            <div class="player-shell">
+              <div id="player" class="player">
+                <div class="empty-player">
+                  <div class="empty-orbit"></div>
+                  <strong>Chưa có video</strong>
+                  <span>Dán link YouTube để bắt đầu phòng xem.</span>
+                </div>
+              </div>
+              <button id="force-sync-button" type="button" class="force-sync" hidden>
+                Ép đồng bộ mốc hiện tại
+              </button>
+            </div>
+
+            <div class="watch-footer">
+              <div class="self-member">
+                <span id="self-avatar" class="avatar"></span>
+                <b id="self-name"></b>
+              </div>
+              <div id="member-avatars" class="member-avatars"></div>
+            </div>
+            <section id="host-members" class="host-members" hidden>
+              <div class="host-members-title">Quản lý thành viên <span>(chủ phòng)</span></div>
+              <div id="host-member-list"></div>
+            </section>
+          </section>
+
+          <aside class="chat-panel">
+            <div class="chat-title">Chat phòng</div>
+            <div id="messages" class="messages">
+              <p class="chat-empty">Hãy bắt đầu cuộc trò chuyện.</p>
+            </div>
+            <div class="chat-compose">
+              <div class="reaction-buttons" aria-label="Nút thả cảm xúc">
+                <button type="button" data-reaction="❤️">❤️</button>
+                <button type="button" data-reaction="😂">😂</button>
+                <button type="button" data-reaction="🔥">🔥</button>
+                <button type="button" data-reaction="👏">👏</button>
+                <button type="button" data-reaction="😮">😮</button>
+                <button type="button" data-reaction="🎉">🎉</button>
+              </div>
+              <form id="chat-form" class="chat-input-row">
+                <input id="chat-input" maxlength="300" placeholder="Nhập tin nhắn..." />
+                <button type="submit" class="send-button" title="Gửi tin nhắn">➤</button>
+              </form>
+            </div>
+          </aside>
+        </div>
+      </main>
+    </div>
+
+    <script>
+window.WATCHPARTY_CONFIG = {
+  PUBLIC_APP_URL: 'https://tungdinhmoi3-bit.github.io/watch-/',
+  SUPABASE_URL: 'https://besmhefirwwfniyilzfn.supabase.co',
+  SUPABASE_ANON_KEY: 'sb_publishable_aVbeMvrZcMiyAJzHA_gAmg_kYQyhixq',
+};
+</script>
+    <script type="module">
+const $ = (selector) => document.querySelector(selector)
+
+const state = {
+  clientId: getClientId(),
+  name: sessionStorage.getItem('watchparty-name') || '',
+  roomId: getRoomId(),
+  color: colorForClientId(getClientId()),
+  videoId: '',
+  player: null,
+  playerInitPromise: null,
+  pendingVideoId: '',
+  channel: null,
+  lobbyChannel: null,
+  lobbySubscribed: false,
+  lobbyReady: null,
+  isOwner: false,
+  supabase: null,
+  broadcastChannel: null,
+  remoteAction: false,
+  lastObservedTime: 0,
+  members: new Map(),
+}
+
+const config = window.WATCHPARTY_CONFIG || {}
+const isConfigured =
+  Boolean(config.SUPABASE_URL) &&
+  Boolean(config.SUPABASE_ANON_KEY) &&
+  config.SUPABASE_URL.includes('supabase.co')
+
+function getClientId() {
+  let id = sessionStorage.getItem('watchparty-client-id')
+  if (!id) {
+    id = crypto.randomUUID()
+    sessionStorage.setItem('watchparty-client-id', id)
+  }
+  return id
+}
+
+function getRoomId() {
+  const params = new URLSearchParams(location.search)
+  return (params.get('room') || '').trim().slice(0, 32).toUpperCase()
+}
+
+function createRoomCode() {
+  const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
+  const bytes = new Uint8Array(8)
+  let code
+  do {
+    crypto.getRandomValues(bytes)
+    code = Array.from(bytes, (byte) => alphabet[byte & 31]).join('')
+  } while (localStorage.getItem(`watchparty-owner:${code}`))
+  return code
+}
+
+function colorForClientId(clientId) {
+  const palette = ['#60A5FA', '#A78BFA', '#F472B6', '#FB7185', '#34D399', '#FBBF24', '#22D3EE', '#818CF8']
+  let hash = 0
+  for (let i = 0; i < clientId.length; i += 1) {
+    hash = clientId.charCodeAt(i) + ((hash << 5) - hash)
+  }
+  return palette[Math.abs(hash) % palette.length]
+}
+
+function extractYouTubeId(input) {
+  const value = input.trim()
+  if (/^[a-zA-Z0-9_-]{11}$/.test(value)) return value
+  try {
+    const url = new URL(value)
+    if (url.hostname.includes('youtu.be')) return url.pathname.slice(1).split('/')[0] || null
+    if (url.hostname.includes('youtube.com')) {
+      if (url.pathname === '/watch') return url.searchParams.get('v')
+      const parts = url.pathname.split('/').filter(Boolean)
+      if (['shorts', 'embed', 'live'].includes(parts[0])) return parts[1] || null
+    }
+  } catch {
+    return null
+  }
+  return null
+}
+
+function avatarInitials(name) {
+  return name.slice(0, 2).toUpperCase()
+}
+
+function setConnectionState(text, type = '') {
+  $('#connection-state').textContent = text
+  const dot = $('#connection-dot')
+  dot.className = `connection-dot ${type}`
+}
+
+function appendChat(event) {
+  const empty = $('.chat-empty')
+  if (empty) empty.remove()
+  const element = document.createElement('div')
+  element.className = 'chat-message'
+  const name = document.createElement('b')
+  name.textContent = event.name
+  name.style.color = event.color
+  const message = document.createElement('span')
+  message.textContent = event.message
+  element.append(name, message)
+  $('#messages').append(element)
+  $('#messages').scrollTop = $('#messages').scrollHeight
+}
+
+function showReaction(event) {
+  const item = document.createElement('div')
+  item.className = 'floating-reaction'
+  item.style.left = `${8 + Math.random() * 84}%`
+  item.innerHTML = `
+    <div class="emoji"></div>
+    <div class="sender"></div>
+  `
+  item.querySelector('.emoji').textContent = event.emoji
+  item.querySelector('.sender').textContent = event.name
+  $('#reaction-layer').append(item)
+  setTimeout(() => item.remove(), 2000)
+}
+
+function updateMembers() {
+  const members = Array.from(state.members.values())
+  $('#member-count').textContent = members.length
+  const avatars = $('#member-avatars')
+  avatars.replaceChildren()
+  members.slice(0, 6).forEach((member) => {
+    const avatar = document.createElement('span')
+    avatar.className = 'avatar'
+    avatar.textContent = avatarInitials(member.name)
+    avatar.title = member.name
+    avatar.style.background = member.color
+    avatars.append(avatar)
+  })
+  renderHostMembers(members)
+}
+
+function renderHostMembers(members = Array.from(state.members.values())) {
+  const section = $('#host-members')
+  section.hidden = !state.isOwner
+  if (!state.isOwner) return
+  const list = $('#host-member-list')
+  list.replaceChildren()
+  members
+    .filter((member) => member.clientId !== state.clientId)
+    .forEach((member) => {
+      const row = document.createElement('div')
+      row.className = 'host-member-row'
+      const label = document.createElement('span')
+      label.textContent = member.name
+      const kick = document.createElement('button')
+      kick.type = 'button'
+      kick.textContent = 'Mời ra'
+      kick.addEventListener('click', () => {
+        if (!confirm(`Mời ${member.name} ra khỏi phòng?`)) return
+        broadcast('kick', { senderId: state.clientId, targetId: member.clientId })
+      })
+      row.append(label, kick)
+      list.append(row)
+    })
+}
+
+async function connectSupabase() {
+  if (!isConfigured) {
+    $('#config-warning').hidden = false
+    setConnectionState('Ngoại tuyến')
+    return false
+  }
+
+  if (!state.supabase) {
+    const module = await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm')
+    state.supabase = module.createClient(config.SUPABASE_URL, config.SUPABASE_ANON_KEY)
+  }
+  return true
+}
+
+async function connectLobby() {
+  if (state.lobbyChannel) return state.lobbyReady
+  if (!(await connectSupabase())) return false
+  const channel = state.supabase.channel('watchparty:lobby', {
+    config: { presence: { key: state.clientId } },
+  })
+  channel.on('presence', { event: 'sync' }, renderRoomList)
+  state.lobbyReady = new Promise((resolve) => {
+    channel.subscribe(async (status) => {
+      if (status === 'SUBSCRIBED') {
+        state.lobbySubscribed = true
+        await channel.track({
+          clientId: state.clientId,
+          name: state.name,
+          color: state.color,
+          roomId: '',
+          isOwner: false,
+          joinedAt: Date.now(),
+        })
+        renderRoomList()
+        resolve(true)
+      } else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
+        state.lobbySubscribed = false
+        $('#config-warning').hidden = false
+        resolve(false)
+      }
+    })
+  })
+  state.lobbyChannel = channel
+  return state.lobbyReady
+}
+
+function renderRoomList() {
+  const list = $('#room-list')
+  if (!list) return
+  const entries = state.lobbyChannel
+    ? Object.values(state.lobbyChannel.presenceState()).flat()
+    : []
+  const rooms = new Map()
+  entries.forEach((entry) => {
+    if (!entry.roomId) return
+    const room = rooms.get(entry.roomId) || { roomId: entry.roomId, count: 0, ownerName: entry.ownerName || '' }
+    room.count += 1
+    if (entry.isOwner) room.ownerName = entry.name
+    rooms.set(entry.roomId, room)
+  })
+  list.replaceChildren()
+  if (!rooms.size) {
+    const empty = document.createElement('p')
+    empty.className = 'room-list-empty'
+    empty.textContent = isConfigured ? 'Chưa có phòng nào đang mở.' : 'Cần cấu hình Supabase để xem phòng từ thiết bị khác.'
+    list.append(empty)
+    return
+  }
+  rooms.forEach((room) => {
+    const row = document.createElement('div')
+    row.className = 'room-card'
+    const details = document.createElement('div')
+    const title = document.createElement('b')
+    title.textContent = `Phòng ${room.roomId}`
+    const sub = document.createElement('span')
+    sub.textContent = `${room.count}/10 người${room.ownerName ? ` · Chủ phòng: ${room.ownerName}` : ''}`
+    details.append(title, sub)
+    const join = document.createElement('button')
+    join.type = 'button'
+    join.textContent = room.count >= 10 ? 'Đã đầy' : 'Vào phòng'
+    join.disabled = room.count >= 10
+    join.addEventListener('click', () => joinRoom(room.roomId))
+    row.append(details, join)
+    list.append(row)
+  })
+}
+
+async function joinRoom(roomId, isOwner = false) {
+  roomId = roomId.trim().toUpperCase()
+  if (!roomId) return
+  const lobbyAvailable = await connectLobby()
+  const ownerPermission = isOwner || localStorage.getItem(`watchparty-owner:${roomId}`) === 'yes'
+  if (!ownerPermission) {
+    const activeRooms = state.lobbyChannel
+      ? Object.values(state.lobbyChannel.presenceState()).flat()
+      : []
+    if (!lobbyAvailable || !activeRooms.some((member) => member.roomId === roomId)) {
+      showLobbyError(
+        lobbyAvailable
+          ? 'Không tìm thấy phòng này. Kiểm tra lại ID hoặc hỏi chủ phòng xem phòng còn mở không.'
+          : 'Chưa kết nối Supabase nên chưa thể xác minh ID phòng. Cấu hình Supabase để vào phòng của bạn bè.',
+      )
+      return
+    }
+  }
+  $('#lobby-error').hidden = true
+  if (state.channel) {
+    await state.channel.unsubscribe()
+    if (state.supabase) await state.supabase.removeChannel(state.channel)
+    state.channel = null
+  }
+  state.roomId = roomId
+  $('#room-id-value').textContent = roomId
+  state.isOwner = ownerPermission
+  const url = new URL(location.href)
+  url.searchParams.set('room', roomId)
+  history.replaceState({}, '', url)
+  $('#name-screen').hidden = true
+  $('#app').hidden = false
+  $('#name-room').textContent = `Phòng ${roomId}`
+  $('#self-name').textContent = state.name
+  $('#self-avatar').textContent = avatarInitials(state.name)
+  $('#self-avatar').style.background = state.color
+  $('#host-members').hidden = !state.isOwner
+  $('#video-input').disabled = !state.isOwner
+  $('#video-form').querySelector('button').disabled = !state.isOwner
+  $('#video-form').querySelector('button').title = state.isOwner
+    ? ''
+    : 'Chỉ chủ phòng mới được đổi video'
+  $('#share-button').hidden = false
+
+  state.broadcastChannel?.close()
+  state.broadcastChannel = new BroadcastChannel(`watchparty:${roomId}`)
+  state.broadcastChannel.onmessage = ({ data }) => {
+    if (!data?.payload || data.payload.senderId === state.clientId) return
+    if (data.eventName === 'sync') receiveSync(data.payload)
+    if (data.eventName === 'chat') appendChat(data.payload)
+    if (data.eventName === 'reaction') showReaction(data.payload)
+    if (data.eventName === 'kick' && data.payload.targetId === state.clientId) {
+      alert('Chủ phòng đã mời bạn ra khỏi phòng.')
+      location.href = location.pathname
+    }
+  }
+
+  if (state.lobbyChannel && state.lobbySubscribed) {
+    await state.lobbyChannel.track({
+      clientId: state.clientId,
+      name: state.name,
+      color: state.color,
+      roomId,
+      isOwner: state.isOwner,
+      joinedAt: Date.now(),
+    })
+  }
+
+  const connected = await connectSupabase()
+  if (!connected) {
+    state.members.set(state.clientId, {
+      clientId: state.clientId,
+      name: state.name,
+      color: state.color,
+      isOwner: state.isOwner,
+    })
+    updateMembers()
+    await initPlayer()
+    return
+  }
+
+  const channel = state.supabase.channel(`watchparty:${roomId}`, {
+    config: { broadcast: { self: false, ack: true }, presence: { key: state.clientId } },
+  })
+  channel
+    .on('presence', { event: 'sync' }, () => {
+      state.members.clear()
+      Object.values(channel.presenceState()).flat().forEach((member) => {
+        state.members.set(member.clientId, member)
+      })
+      updateMembers()
+      if (state.members.size > 10 && state.members.has(state.clientId)) {
+        leaveFullRoom(channel)
+      }
+    })
+    .on('broadcast', { event: 'sync' }, ({ payload }) => receiveSync(payload))
+    .on('broadcast', { event: 'chat' }, ({ payload }) => {
+      if (payload.senderId !== state.clientId) appendChat(payload)
+    })
+    .on('broadcast', { event: 'reaction' }, ({ payload }) => showReaction(payload))
+    .on('broadcast', { event: 'kick' }, ({ payload }) => {
+      if (payload.targetId === state.clientId && state.members.get(payload.senderId)?.isOwner) {
+        alert('Chủ phòng đã mời bạn ra khỏi phòng.')
+        location.href = location.pathname
+      }
+    })
+    .subscribe(async (status) => {
+      if (status === 'SUBSCRIBED') {
+        const currentCount = Object.values(channel.presenceState()).flat().length
+        if (currentCount >= 10) {
+          await channel.unsubscribe()
+          alert('Phòng đã đủ 10 người.')
+          location.href = location.pathname
+          return
+        }
+        setConnectionState('Đã kết nối', 'connected')
+        await channel.track({
+          clientId: state.clientId,
+          name: state.name,
+          color: state.color,
+          isOwner: state.isOwner,
+          joinedAt: Date.now(),
+        })
+      } else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
+        setConnectionState('Mất kết nối')
+      }
+    })
+  state.channel = channel
+  await initPlayer()
+}
+
+async function leaveFullRoom(channel) {
+  await channel.unsubscribe()
+  alert('Phòng đã đủ 10 người.')
+  location.href = location.pathname
+}
+
+function broadcast(eventName, payload) {
+  state.broadcastChannel?.postMessage({ eventName, payload })
+  if (!state.channel) return
+  state.channel.send({ type: 'broadcast', event: eventName, payload })
+}
+
+let youtubeApiPromise = null
+
+function loadYouTubeApi() {
+  if (window.YT?.Player) return Promise.resolve()
+  if (youtubeApiPromise) return youtubeApiPromise
+
+  youtubeApiPromise = new Promise((resolve) => {
+    window.onYouTubeIframeAPIReady = resolve
+    if (!document.querySelector('script[src="https://www.youtube.com/iframe_api"]')) {
+      const script = document.createElement('script')
+      script.src = 'https://www.youtube.com/iframe_api'
+      script.async = true
+      document.head.append(script)
+    }
+  })
+  return youtubeApiPromise
+}
+
+async function initPlayer(videoId = '') {
+  if (state.player) {
+    if (videoId) {
+      state.remoteAction = true
+      state.player.loadVideoById(videoId)
+      setTimeout(() => {
+        state.remoteAction = false
+      }, 700)
+    }
+    return
+  }
+  if (state.playerInitPromise) {
+    await state.playerInitPromise
+    if (videoId && state.player) state.player.loadVideoById(videoId)
+    return
+  }
+
+  state.pendingVideoId = videoId
+  state.playerInitPromise = (async () => {
+    await loadYouTubeApi()
+    const container = document.createElement('div')
+    container.id = 'youtube-player'
+    container.style.width = '100%'
+    container.style.height = '100%'
+    $('#player').replaceChildren(container)
+
+    const playerOptions = {
+      width: '100%',
+      height: '100%',
+      playerVars: { autoplay: 0, rel: 0, modestbranding: 1, origin: location.origin },
+      events: {
+        onReady: () => {
+          $('#force-sync-button').hidden = false
+          state.lastObservedTime = state.player.getCurrentTime()
+          startSeekDetection()
+        },
+        onStateChange: (event) => {
+          if (state.remoteAction) return
+          const currentTime = state.player.getCurrentTime()
+          if (event.data === window.YT.PlayerState.PLAYING) {
+            broadcast('sync', {
+              action: 'PLAY',
+              senderId: state.clientId,
+              timestamp: Date.now(),
+              videoId: state.videoId,
+              currentTime,
+              isPlaying: true,
+            })
+          } else if (event.data === window.YT.PlayerState.PAUSED) {
+            broadcast('sync', {
+              action: 'PAUSE',
+              senderId: state.clientId,
+              timestamp: Date.now(),
+              videoId: state.videoId,
+              currentTime,
+              isPlaying: false,
+            })
+          }
+        },
+        onError: (event) => {
+          const messages = {
+            2: 'ID video YouTube không hợp lệ.',
+            5: 'Trình duyệt không hỗ trợ phát video HTML5 này.',
+            100: 'Video không tồn tại hoặc đã bị ẩn.',
+            101: 'Tác giả không cho phép phát video trong trang nhúng.',
+            150: 'Tác giả không cho phép phát video trong trang nhúng.',
+          }
+          const error = $('#player-error')
+          error.textContent = messages[event.data] || 'Không thể phát video YouTube này.'
+          if (state.videoId) {
+            const link = document.createElement('a')
+            link.href = `https://www.youtube.com/watch?v=${state.videoId}`
+            link.target = '_blank'
+            link.rel = 'noopener'
+            link.textContent = ' Mở video trên YouTube'
+            error.append(link)
+          }
+          error.hidden = false
+        },
+      },
+    }
+    if (state.pendingVideoId) {
+      playerOptions.videoId = state.pendingVideoId
+    }
+    state.player = new window.YT.Player(container, playerOptions)
+  })()
+
+  await state.playerInitPromise
+}
+
+function startSeekDetection() {
+  setInterval(() => {
+    if (!state.player || state.remoteAction) return
+    const current = state.player.getCurrentTime()
+    const delta = Math.abs(current - state.lastObservedTime)
+    const playerState = state.player.getPlayerState()
+    if (delta > 1.5 && playerState !== window.YT.PlayerState.BUFFERING) {
+      broadcast('sync', {
+        action: 'SEEK',
+        senderId: state.clientId,
+        timestamp: Date.now(),
+        videoId: state.videoId,
+        currentTime: current,
+        isPlaying: playerState === window.YT.PlayerState.PLAYING,
+      })
+      state.lastObservedTime = current
+    } else if (playerState === window.YT.PlayerState.PLAYING) {
+      state.lastObservedTime = current
+    }
+  }, 300)
+}
+
+function receiveSync(event) {
+  if (!event || event.senderId === state.clientId) return
+  if (event.action === 'LOAD') {
+    if (!state.members.get(event.senderId)?.isOwner) return
+    loadVideoId(event.videoId)
+    return
+  }
+  if (!state.player) return
+
+  const latency = Math.max(0, (Date.now() - event.timestamp) / 1000)
+  state.remoteAction = true
+
+  if (event.action === 'PLAY') {
+    state.player.seekTo(event.currentTime + latency, true)
+    state.player.playVideo()
+  } else if (event.action === 'PAUSE') {
+    state.player.seekTo(event.currentTime, true)
+    state.player.pauseVideo()
+  } else if (event.action === 'SEEK' || event.action === 'STATE') {
+    state.player.seekTo(event.currentTime + (event.isPlaying ? latency : 0), true)
+    if (event.isPlaying) state.player.playVideo()
+    else state.player.pauseVideo()
+  }
+
+  setTimeout(() => {
+    state.remoteAction = false
+  }, 800)
+}
+
+async function loadVideoId(videoId) {
+  state.videoId = videoId
+  $('#player-error').hidden = true
+  if (!state.player) {
+    await initPlayer(videoId)
+  } else {
+    state.remoteAction = true
+    state.player.loadVideoById(videoId, 0)
+    setTimeout(() => {
+      state.remoteAction = false
+    }, 700)
+  }
+  state.lastObservedTime = 0
+  $('#force-sync-button').hidden = false
+}
+
+async function showLobby() {
+  $('#identity-step').hidden = true
+  $('#lobby-step').hidden = false
+  $('#name-room').textContent = state.roomId
+    ? 'Nhập ID phòng để tham gia'
+    : 'Tạo phòng mới hoặc nhập ID bạn bè gửi'
+  if (state.roomId) $('#join-room-input').value = state.roomId
+  $('#name-screen').hidden = false
+  $('#app').hidden = true
+  await connectLobby()
+  renderRoomList()
+}
+
+function showLobbyError(message) {
+  const error = $('#lobby-error')
+  error.textContent = message
+  error.hidden = false
+}
+
+$('#name-form').addEventListener('submit', (event) => {
+  event.preventDefault()
+  if (!state.name) {
+    const name = $('#name-input').value.trim()
+    if (!name) return
+    state.name = name
+    sessionStorage.setItem('watchparty-name', name)
+  }
+  showLobby()
+})
+
+if (state.name) {
+  $('#name-input').value = state.name
+  showLobby()
+} else {
+  $('#name-room').textContent = 'Nhập tên rồi nhập ID phòng bạn bè gửi'
+}
+
+$('#video-form').addEventListener('submit', (event) => {
+  event.preventDefault()
+  if (!state.isOwner) {
+    alert('Chỉ chủ phòng mới được đổi video.')
+    return
+  }
+  const videoId = extractYouTubeId($('#video-input').value)
+  if (!videoId) {
+    alert('Link YouTube không hợp lệ.')
+    return
+  }
+  $('#video-input').value = ''
+  loadVideoId(videoId)
+  broadcast('sync', {
+    action: 'LOAD',
+    senderId: state.clientId,
+    timestamp: Date.now(),
+    videoId,
+    currentTime: 0,
+    isPlaying: false,
+  })
+})
+
+$('#create-room-button').addEventListener('click', () => {
+  const room = createRoomCode()
+  localStorage.setItem(`watchparty-owner:${room}`, 'yes')
+  joinRoom(room, true)
+})
+
+$('#join-room-button').addEventListener('click', () => {
+  const room = $('#join-room-input').value.trim()
+  if (!room) return
+  $('#lobby-error').hidden = true
+  joinRoom(room)
+})
+
+$('#join-room-input').addEventListener('keydown', (event) => {
+  if (event.key === 'Enter') {
+    event.preventDefault()
+    $('#join-room-button').click()
+  }
+})
+
+$('#refresh-rooms-button').addEventListener('click', () => {
+  if (state.lobbyChannel) renderRoomList()
+  else connectLobby().then(renderRoomList)
+})
+
+$('#chat-form').addEventListener('submit', (event) => {
+  event.preventDefault()
+  const message = $('#chat-input').value.trim()
+  if (!message) return
+  const payload = {
+    type: 'CHAT',
+    senderId: state.clientId,
+    name: state.name,
+    color: state.color,
+    message,
+    timestamp: Date.now(),
+  }
+  appendChat(payload)
+  broadcast('chat', payload)
+  $('#chat-input').value = ''
+})
+
+document.querySelectorAll('[data-reaction]').forEach((button) => {
+  button.addEventListener('click', () => {
+    const payload = {
+      type: 'REACTION',
+      senderId: state.clientId,
+      name: state.name,
+      emoji: button.dataset.reaction,
+      timestamp: Date.now(),
+    }
+    showReaction(payload)
+    broadcast('reaction', payload)
+  })
+})
+
+function getInviteUrl() {
+  const configuredBase = config.PUBLIC_APP_URL?.trim()
+  const isLocalAddress =
+    location.hostname === 'localhost' ||
+    location.hostname === '127.0.0.1' ||
+    /^10\./.test(location.hostname) ||
+    /^192\.168\./.test(location.hostname) ||
+    /^172\.(1[6-9]|2\d|3[01])\./.test(location.hostname)
+  const base = configuredBase || (isLocalAddress ? '' : location.origin)
+  if (!base) return null
+
+  try {
+    const publicOrigin = new URL(base)
+    if (!['http:', 'https:'].includes(publicOrigin.protocol)) return null
+    const invite = new URL(location.pathname, publicOrigin.origin)
+    invite.searchParams.set('room', state.roomId)
+    return invite.href
+  } catch {
+    return null
+  }
+}
+
+async function copyText(text) {
+  if (navigator.clipboard?.writeText) {
+    await navigator.clipboard.writeText(text)
+    return
+  }
+  const temporary = document.createElement('textarea')
+  temporary.value = text
+  temporary.style.position = 'fixed'
+  temporary.style.opacity = '0'
+  document.body.append(temporary)
+  temporary.select()
+  const copied = document.execCommand('copy')
+  temporary.remove()
+  if (!copied) throw new Error('Clipboard copy was rejected by the browser.')
+}
+
+async function copyInviteLink(labelSelector) {
+  const inviteUrl = getInviteUrl()
+  if (!inviteUrl) {
+    alert('Không thể chia sẻ link nội bộ. Hãy mở bản web bằng địa chỉ công khai trước.')
+    return
+  }
+  await copyText(inviteUrl)
+  const label = $(labelSelector)
+  if (!label) return
+  const oldText = label.textContent
+  label.textContent = 'Đã copy'
+  setTimeout(() => {
+    label.textContent = oldText
+  }, 1200)
+}
+
+$('#copy-button').addEventListener('click', () => copyInviteLink('.copy-label'))
+
+$('#room-id-button').addEventListener('click', async () => {
+  try {
+    await copyText(state.roomId)
+    const icon = $('#room-id-copy-icon')
+    icon.textContent = '✓'
+    setTimeout(() => {
+      icon.textContent = '⧉'
+    }, 1200)
+  } catch {
+    alert('Không copy được ID phòng. Bạn có thể chọn và copy mã đang hiển thị.')
+  }
+})
+
+$('#share-button').addEventListener('click', async () => {
+  const inviteUrl = getInviteUrl()
+  if (!inviteUrl) {
+    alert('Không thể chia sẻ link nội bộ. Hãy mở bản web bằng địa chỉ công khai trước.')
+    return
+  }
+  const shareData = {
+    title: 'WatchParty',
+    text: `Xem video cùng mình trong phòng ${state.roomId}`,
+    url: inviteUrl,
+  }
+
+  if (navigator.share) {
+    try {
+      await navigator.share(shareData)
+      return
+    } catch (error) {
+      if (error?.name === 'AbortError') return
+    }
+  }
+
+  await copyInviteLink('.share-label')
+})
+
+$('#new-room-button').addEventListener('click', () => {
+  const room = createRoomCode()
+  localStorage.setItem(`watchparty-owner:${room}`, 'yes')
+  joinRoom(room, true)
+})
+
+$('#force-sync-button').addEventListener('click', () => {
+  if (!state.player) return
+  const isPlaying = state.player.getPlayerState() === window.YT.PlayerState.PLAYING
+  broadcast('sync', {
+    action: 'STATE',
+    senderId: state.clientId,
+    timestamp: Date.now(),
+    videoId: state.videoId,
+    currentTime: state.player.getCurrentTime(),
+    isPlaying,
+  })
+})
+
+</script>
+  </body>
+</html>
